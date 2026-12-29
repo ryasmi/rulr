@@ -16,10 +16,20 @@ export type ISO8601FullDate = Constrained<typeof iso8601FullDateSymbol, string>
 
 export function isISO8601FullDate(input: unknown): input is ISO8601FullDate {
 	if (isString(input) && iso8601FullDateRegex.test(input)) {
-		const date = new Date(input);
-		return !isNaN(date.getTime());
+		// `new Date` rolls out-of-range days into the next month, so check the
+		// parsed components match the input to reject non-existent calendar dates.
+		const date = new Date(input)
+		if (isNaN(date.getTime())) {
+			return false
+		}
+		const [year, month, day] = input.split('-').map(Number)
+		return (
+			date.getUTCFullYear() === year &&
+			date.getUTCMonth() === month - 1 &&
+			date.getUTCDate() === day
+		)
 	}
-	return false;
+	return false
 }
 
 export function iso8601FullDate(input: unknown) {
