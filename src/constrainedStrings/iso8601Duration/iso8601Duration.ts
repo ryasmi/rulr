@@ -8,7 +8,19 @@ export class InvalidISO8601DurationError extends BaseError {
 	}
 }
 
-const iso8601DurationRegex = /^(-?)P(?=\d|T\d)(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)([DW]))?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/
+// A decimal fraction is only allowed on the lowest-order component present,
+// and a `T` designator must be followed by at least one time component.
+const integer = '\\d+'
+const decimal = '\\d+(?:\\.\\d+)?'
+const iso8601DurationRegex = new RegExp(
+	'^(-?)P(?:' +
+		// Time part present: the fraction may only appear on its last component.
+		`(?:${integer}Y)?(?:${integer}M)?(?:${integer}[DW])?T(?:(?:${integer}H)?(?:${integer}M)?${decimal}S|(?:${integer}H)?${decimal}M|${decimal}H)` +
+		'|' +
+		// Date part only: the fraction may only appear on its last component.
+		`(?:${integer}Y)?(?:${integer}M)?${decimal}[DW]|(?:${integer}Y)?${decimal}M|${decimal}Y` +
+		')$'
+)
 
 export const iso8601DurationSymbol = Symbol()
 

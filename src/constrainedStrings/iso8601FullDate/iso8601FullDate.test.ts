@@ -51,3 +51,16 @@ test('ISO 8601 Full Date should not allow year and month only', () => {
 	const input = '2017-01'
 	assert.throws(() => iso8601FullDate(input), InvalidISO8601FullDateError)
 })
+
+test('ISO 8601 Full Date should not allow non-existent calendar dates', () => {
+	for (const input of ['2021-02-29', '2021-04-31', '1900-02-29', '2100-02-29']) {
+		assert.throws(() => iso8601FullDate(input), InvalidISO8601FullDateError)
+	}
+})
+
+test('ISO 8601 Full Date should allow leap days in leap years', () => {
+	for (const input of ['2020-02-29', '2000-02-29', '0004-02-29']) {
+		const output: ISO8601FullDate = iso8601FullDate(input)
+		assert.strictEqual(output, input)
+	}
+})
